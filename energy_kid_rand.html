@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>My experiment</title>
+    <script src="https://unpkg.com/jspsych@8.2.1"></script>
+    <link href="jspsych/jspsych.css" rel="stylesheet" type="text/css" />
+    <script src="https://unpkg.com/@jspsych/plugin-html-keyboard-response@2.0.0"></script>
+    <script src="https://unpkg.com/@jspsych/plugin-html-slider-response@2.0.0"></script>
+    <script src="https://unpkg.com/@jspsych/plugin-preload@2.0.0"></script>
+    <script src="https://unpkg.com/@jspsych/plugin-html-button-response@2.0.0"></script>
+    <script src="https://unpkg.com/@jspsych/plugin-video-button-response@2.0.0"></script>
+    <script src="https://unpkg.com/@jspsych/plugin-instructions@2.0.1"></script>
+    <script src="https://unpkg.com/@jspsych/plugin-survey-html-form@2.0.1"></script>
+    <script src="https://unpkg.com/@jspsych-contrib/plugin-pipe"></script>
+    <link href="https://unpkg.com/jspsych@8.2.1/css/jspsych.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="slider.css">
+  </head>
+  <style>
+    p {
+      word-wrap:break-word;
+      width:80%;
+      text-align:center;
+      margin: auto;
+      }
+  </style>
+  <body>
+  </body>
+  <script>
+    var jsPsych = initJsPsych({
+    override_safe_mode: true,
+    show_progress_bar: true,
+    on_finish: function() {
+             // jsPsych.data.displayData();
+            },
+});
+
+
+participant_id = String(jsPsych.randomization.randomID(10))
+
+jsPsych.data.addProperties({
+  participant_id: "participant_id",
+})
+
+const filename = `${participant_id}.csv`;
+
+var preload = {
+      type: jsPsychPreload,
+      auto_preload:true
+    };
+const activities = [
+  ['do their homework', 'solve math problems', 'practice sounding out words from flashcards', 'practice music', 'swim in the lake', 'hold a backpack full of books', 'climb up stairs', 'clean the house', 'take a nap', 'listen to their favorite stories', 'stretch', 'sit down and draw pictures'],
+['learn the letters of the alphabet', 'solve math problems', 'work on handwriting', 'practice music', 'run a race', 'hold a backpack full of books', 'take a hike', 'climb up stairs', 'listen to their favorite stories', 'watch their favorite show on the couch', 'stretch', 'take a bath'],
+['do their homework', 'learn the letters of the alphabet', 'work on handwriting', 'practice sounding out words from flashcards', 'run a race', 'swim in the lake', 'take a hike', 'clean the house', 'take a nap', 'watch their favorite show on the couch', 'take a bath', 'sit down and draw pictures']];
+
+const activitySets = {
+  'Set A': ['do their homework', 'solve math problems', 'practice sounding out words from flashcards', 'practice music', 'swim in the lake', 'hold a backpack full of books', 'climb up stairs', 'clean the house', 'take a nap', 'listen to their favorite stories', 'stretch', 'sit down and draw pictures'],
+  'Set B': ['learn the letters of the alphabet', 'solve math problems', 'work on handwriting', 'practice music', 'run a race', 'hold a backpack full of books', 'take a hike', 'climb up stairs', 'listen to their favorite stories', 'watch their favorite show on the couch', 'stretch', 'take a bath'],
+  'Set C': ['do their homework', 'learn the letters of the alphabet', 'work on handwriting', 'practice sounding out words from flashcards', 'run a race', 'swim in the lake', 'take a hike', 'clean the house', 'take a nap', 'watch their favorite show on the couch', 'take a bath', 'sit down and draw pictures']
+};
+
+const setNames = Object.keys(activitySets);
+const selectedSetName = jsPsych.randomization.sampleWithoutReplacement(setNames, 1)[0];
+const selectedActivities = activitySets[selectedSetName];
+
+
+
+/* ============ PILOT STUDY - TWO ORDERS ===========
+
+//energy 
+var energytrials_old = energy_order.map(activity => {
+  return {
+    type: jsPsychHtmlSliderResponse,
+    stimulus: `<h3>${activity}</h3>
+    <br><br><img src="img/anchoring_girl_kids.png" width="610" height="200">`,
+    slider_start: 0,
+      min: -50,
+      max: 50,
+      slider_width: 500,
+      prompt: "<p></p><br>",
+      css_classes: ['energy-slider-wide'],
+    data: { activity: activity,
+      task: 'energy'}
+  };
+});
+
+//difficulty
+var difftrials_old = diff_order.map(activity => {
+  return {
+    type: jsPsychHtmlSliderResponse,
+    stimulus: `<h3>${activity}</h3>
+    <br><br><br><img src="img/anchoring_difficulty_kids.png" width="635" height="160">`,
+    slider_start: 0,
+      min: 0,
+      max: 100,
+      slider_width: 500,
+      prompt: "<p></p><br><br><br>",
+      css_classes: ['original-slider'],
+    data: { activity: activity,
+      task: 'difficulty'}
+  };
+});
+
+//fun
+var funtrials_old = fun_order.map(activity => {
+  return {
+    type: jsPsychHtmlSliderResponse,
+    stimulus: `<h3>${activity}</h3>
+    <br><br><br><img src="img/anchoring_fun_kids.png" width="615" height="180">`,
+    slider_start: 0,
+      min: 0,
+      max: 100,
+      slider_width: 500,
+      prompt: "<p></p><br><br>",
+      css_classes: ['original-slider'],
+    data: { activity: activity,
+      task: 'fun'}
+  };
+});
+*/
+
+// Initialize token counter
+let tokenCounter = 0;
+
+// Select a random subset, used for all three tasks
+//const selectedActivities = jsPsych.randomization.sampleWithoutReplacement(activities, 1)[0];
+
+// Create randomized orders for each task (same activities, different orders)
+const energy_order_randomized = jsPsych.randomization.shuffle([...selectedActivities]);
+const diff_order_randomized = jsPsych.randomization.shuffle([...selectedActivities]);
+const fun_order_randomized = jsPsych.randomization.shuffle([...selectedActivities]);
+
+let pickorder = jsPsych.randomization.sampleWithoutReplacement(['orderA', 'orderB'], 1)[0];
+let pickchar = jsPsych.randomization.sampleWithoutReplacement(['girl', 'boy'], 1)[0];
+
+
+var trialorder = {
+  type: jsPsychInstructions,
+  pages: [
+  `<p>order: ${pickorder}</p>
+  <p>character: ${pickchar}</p>
+  <p>set: ${selectedSetName}</p>`
+],
+  show_clickable_nav: true,
+  allow_backward: true,
+  data: { 
+            order: `${pickorder}`,
+            character: `${pickchar}`,
+            set: `${selectedSetName}`, 
+        }
+};
+
+var intro_pages = {
+    type: jsPsychInstructions,
+    pages: [
+        // Intro 1-10
+        '<img src="img/intro1.png" style="max-width: 90%; max-height: 80vh;">',
+        '<img src="img/intro2.png" style="max-width: 90%; max-height: 80vh;">',
+        '<img src="img/intro3.png" style="max-width: 90%; max-height: 80vh;">',
+        '<img src="img/intro4.png" style="max-width: 90%; max-height: 80vh;">',
+        '<img src="img/intro5.png" style="max-width: 90%; max-height: 80vh;">',
+        '<img src="img/intro6.png" style="max-width: 90%; max-height: 80vh;">',
+        '<img src="img/intro7.png" style="max-width: 90%; max-height: 80vh;">',
+        '<img src="img/intro8.png" style="max-width: 90%; max-height: 80vh;">',
+        '<img src="img/intro9.png" style="max-width: 90%; max-height: 80vh;">',
+        '<img src="img/intro10.png" style="max-width: 90%; max-height: 80vh;">',
+        
+        // jar empty video (autoplay)
+        `<video width="80%" height="auto" autoplay>
+            <source src="video/intro11.mp4" type="video/mp4">
+        </video>`,
+        
+        // Intro 12-14
+        '<img src="img/intro12.png" style="max-width: 90%; max-height: 80vh;">',
+        `<img src="img/intro13_${pickchar}.png" style="max-width: 90%; max-height: 80vh;">`,
+        '<img src="img/intro14.png" style="max-width: 90%; max-height: 80vh;">'
+    ],
+    show_clickable_nav: true,
+    allow_backward: true,
+    button_label_next: '',
+    button_label_previous: ''
+};
+
+
+// Function to create token page
+function createTokenPage() {
+    tokenCounter++;
+    return {
+        type: jsPsychHtmlKeyboardResponse,
+        stimulus: `<div>
+            <video src="video/${tokenCounter}tokens.mp4" width="800" height="576" autoplay></video>
+        </div>`,
+        choices: [' '],
+        data: { 
+            task: 'token',
+            token_number: tokenCounter
+        }
+    };
+}
+
+const energy_slider_intro = {
+    type: jsPsychInstructions,
+    pages: [
+        `<img src="img/energy_slider_${pickchar}1.png" style="max-width: 90%; max-height: 80vh;">`,
+        `<img src="img/energy_slider_${pickchar}2.png" style="max-width: 90%; max-height: 80vh;">`,
+        `<img src="img/energy_slider_${pickchar}3.png" style="max-width: 90%; max-height: 80vh;">`,
+        `<img src="img/energy_slider_${pickchar}4.png" style="max-width: 90%; max-height: 80vh;">`,
+        `<img src="img/energy_slider_${pickchar}5.png" style="max-width: 90%; max-height: 80vh;">`
+    ],
+    show_clickable_nav: true,
+    allow_backward: true,
+    button_label_next: '',
+    button_label_previous: ''
+};
+
+const fun_slider_intro = {
+    type: jsPsychInstructions,
+    pages: [
+        `<img src="img/fun_slider1.png" style="max-width: 90%; max-height: 80vh;">`,
+        `<img src="img/fun_slider2.png" style="max-width: 90%; max-height: 80vh;">`,
+        `<img src="img/fun_slider3.png" style="max-width: 90%; max-height: 80vh;">`,
+        `<img src="img/fun_slider4.png" style="max-width: 90%; max-height: 80vh;">`,
+        `<img src="img/fun_slider5.png" style="max-width: 90%; max-height: 80vh;">`
+    ],
+    show_clickable_nav: true,
+    allow_backward: true,
+    button_label_next: '',
+    button_label_previous: ''
+};
+
+const difficulty_slider_intro = {
+    type: jsPsychInstructions,
+    pages: [
+        `<img src="img/difficulty_slider1.png" style="max-width: 90%; max-height: 75vh;">`,
+        `<img src="img/difficulty_slider2.png" style="max-width: 90%; max-height: 75vh;">`,
+        `<img src="img/difficulty_slider3.png" style="max-width: 90%; max-height: 75vh;">`,
+        `<img src="img/difficulty_slider4.png" style="max-width: 90%; max-height: 75vh;">`,
+        `<img src="img/difficulty_slider5.png" style="max-width: 90%; max-height: 75vh;">`
+    ],
+    show_clickable_nav: true,
+    allow_backward: true,
+    button_label_next: '',
+    button_label_previous: ''
+};
+
+// Comprehension check trials for energy
+const energy_comp_trials = [
+    {
+        type: jsPsychHtmlButtonResponse,
+        stimulus: `<img src="img/${pickchar}_energy_comp1.png" width="800" height="430">
+        <p>1</p>`,
+        choices: ['Continue'],
+        data: { task: 'energy_comprehension', trial: 1}
+    },
+    {
+        type: jsPsychHtmlButtonResponse,
+        stimulus: `<video width="800" height="580" 
+               style="cursor: pointer;"
+               onclick="this.paused ? this.play() : this.pause()"">
+            <source src="video/${pickchar}_energy_comp2.mp4" type="video/mp4">
+        </video>
+        <p>2</p>`,
+        choices: ['Continue'],
+        data: { task: 'energy_comprehension', trial: 2}
+    },
+    {
+        type: jsPsychHtmlButtonResponse,
+        stimulus: `<video width="800" height="580" 
+               style="cursor: pointer;"
+               onclick="this.paused ? this.play() : this.pause()"">
+            <source src="video/${pickchar}_energy_comp3.mp4" type="video/mp4">
+        </video>
+        <p>3</p>`,
+        choices: ['Continue'],
+        data: { task: 'energy_comprehension', trial: 3}
+    },
+    {
+        type: jsPsychHtmlButtonResponse,
+        stimulus: `<video width="800" height="580" 
+               style="cursor: pointer;"
+               onclick="this.paused ? this.play() : this.pause()"">
+            <source src="video/${pickchar}_energy_comp4.mp4" type="video/mp4">
+        </video>
+        <p>4</p>`,
+        choices: ['Continue'],
+        data: { task: 'energy_comprehension', trial: 4}
+    },
+    {
+        type: jsPsychHtmlButtonResponse,
+        stimulus: `<video width="800" height="580" 
+               style="cursor: pointer;"
+               onclick="this.paused ? this.play() : this.pause()"">
+            <source src="video/${pickchar}_energy_comp5.mp4" type="video/mp4">
+        </video>
+        <p>5</p>`,
+        choices: ['Continue'],
+        data: { task: 'energy_comprehension', trial: 5}
+    },
+];
+
+// Comprehension check trials for difficulty
+const difficulty_comp_trials = [
+{
+        type: jsPsychHtmlButtonResponse,
+        stimulus: `<img src="img/difficulty_comp1.png" width="800" height="430">
+        <p>1</p>`,
+        choices: ['Continue'],
+        data: { task: 'diff_comprehension', trial: 1}
+    },
+    {
+        type: jsPsychHtmlButtonResponse,
+        stimulus: `<video width="800" height="580" 
+               style="cursor: pointer;"
+               onclick="this.paused ? this.play() : this.pause()"">
+            <source src="video/difficulty_comp2.mp4" type="video/mp4">
+        </video>
+        <p>2</p>`,
+        choices: ['Continue'],
+        data: { task: 'diff_comprehension', trial: 2}
+    },
+    {
+        type: jsPsychHtmlButtonResponse,
+        stimulus: `<video width="800" height="580" 
+               style="cursor: pointer;"
+               onclick="this.paused ? this.play() : this.pause()"">
+            <source src="video/difficulty_comp3.mp4" type="video/mp4">
+        </video>
+        <p>3</p>`,
+        choices: ['Continue'],
+        data: { task: 'diff_comprehension', trial: 3}
+    },
+    {
+        type: jsPsychHtmlButtonResponse,
+        stimulus: `<video width="800" height="580" 
+               style="cursor: pointer;"
+               onclick="this.paused ? this.play() : this.pause()"">
+            <source src="video/difficulty_comp4.mp4" type="video/mp4">
+        </video>
+        <p>4</p>`,
+        choices: ['Continue'],
+        data: { task: 'diff_comprehension', trial: 4}
+    },
+    {
+        type: jsPsychHtmlButtonResponse,
+        stimulus: `<video width="800" height="580" 
+               style="cursor: pointer;"
+               onclick="this.paused ? this.play() : this.pause()"">
+            <source src="video/difficulty_comp5.mp4" type="video/mp4">
+        </video>
+        <p>5</p>`,
+        choices: ['Continue'],
+        data: { task: 'diff_comprehension', trial: 5}
+    }
+];
+
+// Comprehension check trials for fun
+const fun_comp_trials = [
+{
+        type: jsPsychHtmlButtonResponse,
+        stimulus: `<img src="img/fun_comp1.png" width="800" height="430">
+        <p>1</p>`,
+        choices: ['Continue'],
+        data: { task: 'fun_comprehension', trial: 1}
+    },
+    {
+        type: jsPsychHtmlButtonResponse,
+        stimulus: `<video width="800" height="580" 
+               style="cursor: pointer;"
+               onclick="this.paused ? this.play() : this.pause()"">
+            <source src="video/fun_comp2.mp4" type="video/mp4">
+        </video>
+        <p>2</p>`,
+        choices: ['Continue'],
+        data: { task: 'fun_comprehension', trial: 2}
+    },
+    {
+        type: jsPsychHtmlButtonResponse,
+        stimulus: `<video width="800" height="580" 
+               style="cursor: pointer;"
+               onclick="this.paused ? this.play() : this.pause()"">
+            <source src="video/fun_comp3.mp4" type="video/mp4">
+        </video>
+        <p>3</p>`,
+        choices: ['Continue'],
+        data: { task: 'fun_comprehension', trial: 3}
+    },
+    {
+        type: jsPsychHtmlButtonResponse,
+        stimulus: `<video width="800" height="580" 
+               style="cursor: pointer;"
+               onclick="this.paused ? this.play() : this.pause()"">
+            <source src="video/fun_comp4.mp4" type="video/mp4">
+        </video>
+        <p>4</p>`,
+        choices: ['Continue'],
+        data: { task: 'fun_comprehension', trial: 4}
+    },
+    {
+        type: jsPsychHtmlButtonResponse,
+        stimulus: `<video width="800" height="580" 
+               style="cursor: pointer;"
+               onclick="this.paused ? this.play() : this.pause()"">
+            <source src="video/fun_comp5.mp4" type="video/mp4">
+        </video>
+        <p>5</p>`,
+        choices: ['Continue'],
+        data: { task: 'fun_comprehension', trial: 5}
+    }
+];
+
+const energy_slider_middle = {
+    type: jsPsychInstructions,
+    pages: [
+        `<img src="img/energy_slider_${pickchar}3.png" width="800" height="430">`,
+    ],
+    show_clickable_nav: true,
+    button_label_next: '',
+    button_label_previous: ''
+};
+
+/* ============ MAIN TASK =========== */
+
+//energy 
+var energy_task = energy_order_randomized.map(activity => {
+  const imageFilename = activity.toLowerCase().replace(/\s+/g, '_');
+
+  return {
+    type: jsPsychHtmlSliderResponse,
+    stimulus: `
+    <div style="position: relative; display: inline-block;">
+      <img src="img/${pickchar}_bubble.png" width="421" height="280">
+      <div style="position: absolute; top: 20px; left: 120px;">
+        <img src="img/${imageFilename}.jpg" width="120" height="120" 
+             style="position: absolute; top: 18px; left: 24px; border: none;z-index: 1;"></div>
+    <br><img src="img/anchoring_${pickchar}_kids.png" width="610" height="170">`,
+    slider_start: 0,
+      min: -50,
+      max: 50,
+      slider_width: 500,
+      css_classes: ['energy-slider-wide'],
+      prompt: `<p>${imageFilename}</p>`,
+    data: { activity: activity,
+      task: 'energy'}
+  };
+});
+
+//difficulty
+var difficulty_task = diff_order_randomized.map(activity => {
+  const imageFilename = activity.toLowerCase().replace(/\s+/g, '_');
+  return {
+    type: jsPsychHtmlSliderResponse,
+    stimulus: `<div style="position: relative; display: inline-block;">
+      <img src="img/${pickchar}_bubble.png" width="421" height="280">
+      <div style="position: absolute; top: 20px; left: 120px;">
+        <img src="img/${imageFilename}.jpg" width="120" height="120" 
+             style="position: absolute; top: 18px; left: 24px; border: none;z-index: 1;"></div>
+    <br><img src="img/anchoring_difficulty_kids.png" width="610" height="135">`,
+    slider_start: 0,
+      min: 0,
+      max: 100,
+      slider_width: 500,
+      prompt: `<p>${imageFilename}</p>`,
+      css_classes: ['original-slider-wide'],
+    data: { activity: activity,
+      task: 'difficulty'}
+  };
+});
+
+//fun
+var fun_task = fun_order_randomized.map(activity => {
+  const imageFilename = activity.toLowerCase().replace(/\s+/g, '_');
+  return {
+    type: jsPsychHtmlSliderResponse,
+    stimulus: `<div style="position: relative; display: inline-block;">
+      <img src="img/${pickchar}_bubble.png" width="421" height="280">
+      <div style="position: absolute; top: 20px; left: 120px;">
+        <img src="img/${imageFilename}.jpg" width="120" height="120" 
+             style="position: absolute; top: 18px; left: 24px; border: none;z-index: 1;"></div>
+    <br><img src="img/anchoring_fun_kids.png" width="605" height="160">`,
+    slider_start: 0,
+      min: 0,
+      max: 100,
+      slider_width: 500,
+      prompt: `<p>${imageFilename}</p>`,
+      css_classes: ['original-slider-wide'],
+    data: { activity: activity,
+      task: 'fun'}
+  };
+});
+
+// Build the complete timeline
+let main_trials = [];
+
+const randomized_energy_comp = jsPsych.randomization.shuffle(energy_comp_trials);
+const randomized_diff_comp = jsPsych.randomization.shuffle(difficulty_comp_trials);
+const randomized_fun_comp = jsPsych.randomization.shuffle(fun_comp_trials);
+
+//Energy slider intro
+main_trials.push(energy_slider_intro);
+
+// Energy comprehension + tokens (jar_1 to jar_5)
+randomized_energy_comp.forEach(trial => {
+    main_trials.push(trial);
+    main_trials.push(createTokenPage());
+});
+
+main_trials.push(energy_slider_middle);
+
+// Energy test trials + tokens (jar_6 to jar_9)
+energy_task.forEach((trial, index) => {
+    main_trials.push(trial);
+    // Add token page every 3rd trial
+    if ((index + 1) % 3 === 0) {
+        main_trials.push(createTokenPage());
+    }
+});
+
+// Check pickorder for task sequence
+if (pickorder === "orderA") {
+    
+  // Difficulty second
+    main_trials.push(difficulty_slider_intro);
+
+    randomized_diff_comp.forEach(trial => {
+        main_trials.push(trial);
+        main_trials.push(createTokenPage());
+    });
+
+    difficulty_task.forEach((trial, index) => {
+        main_trials.push(trial);
+        if ((index + 1) % 3 === 0) {
+            main_trials.push(createTokenPage());
+        }
+    });
+    
+    // Fun last
+    main_trials.push(fun_slider_intro);
+
+    randomized_fun_comp.forEach(trial => {
+        main_trials.push(trial);
+        main_trials.push(createTokenPage());
+    });
+    
+    fun_task.forEach((trial, index) => {
+        main_trials.push(trial);
+        if ((index + 1) % 3 === 0) {
+            main_trials.push(createTokenPage());
+        }
+    });
+} else {
+    // Fun next
+    main_trials.push(fun_slider_intro);
+
+    randomized_fun_comp.forEach(trial => {
+        main_trials.push(trial);
+        main_trials.push(createTokenPage());
+    });
+    
+    fun_task.forEach((trial, index) => {
+        main_trials.push(trial);
+        if ((index + 1) % 3 === 0) {
+            main_trials.push(createTokenPage());
+        }
+    });
+    
+    // Difficulty last
+    main_trials.push(difficulty_slider_intro);
+
+    randomized_diff_comp.forEach(trial => {
+        main_trials.push(trial);
+        main_trials.push(createTokenPage());
+    });
+    
+    difficulty_task.forEach((trial, index) => {
+        main_trials.push(trial);
+        if ((index + 1) % 3 === 0) {
+            main_trials.push(createTokenPage());
+        }
+    });
+}
+
+var launch = {
+    type: jsPsychInstructions,
+    pages: [
+        `<video width="80%" height="auto" autoplay>
+            <source src="video/rocket_launch.mp4" type="video/mp4"></video>`,
+        `<video width="80%" height="auto" autoplay>
+            <source src="video/hooray.mp4" type="video/mp4"></video>`,
+        `<img src="img/ollo_question.png" style="max-width: 90%;max-height: 80vh;">`,
+    ],
+    show_clickable_nav: true,
+    allow_backward: true,
+    button_label_next: '',
+    button_label_previous: ''
+};
+
+const vital_judge_item = ['bear1', 'bluejay1', 'bee1', 'sun2', 'cloud2', 'rock2', 'sunflower3', 'cranberry_bush3', 'maple_tree3', 'bicyle4', 'lamp4', 'pencil4']
+const vital_judge_item_randomized = jsPsych.randomization.shuffle([...vital_judge_item]);
+
+var vital_judge_task = vital_judge_item_randomized.map(item => {
+  const imageFilename = item.toLowerCase();
+  return {
+    type: jsPsychHtmlButtonResponse,
+    stimulus: `<div style="position: relative; display: inline-block;">
+      <img src="img/ollo_bubble.png" width="600" height="500">
+      <div style="position: absolute; top: 20px; left: 320px;">
+        <img src="img/${imageFilename}.png"
+             style="position: absolute; top: 24px; left: 28px; max-height: 185px; max-width: 190px; width: auto; border: none;z-index: 1;"></div>`,
+    choices: ['yes', 'no'],
+    prompt:`<p>${imageFilename}</p>`,
+    show_clickable_nav: true,
+    data: { item: item, task: 'vital_judge'}
+  };
+});
+
+var ending = {
+    type: jsPsychInstructions,
+    pages: [
+        `<video width="60%" height="auto" autoplay>
+            <source src="video/ollo_play.mp4" type="video/mp4"></video>`,
+        `<video width="80%" height="auto" autoplay>
+            <source src="video/piper.mp4" type="video/mp4"></video>`,
+         `<img src="img/video_privacy.png" style="max-width: 90%; max-height: 80vh;">`,
+         `<img src="img/thankyou.png" style="max-width: 90%; max-height: 80vh;">`,
+    ],
+    show_clickable_nav: true,
+    allow_backward: true,
+    button_label_next: '',
+    button_label_previous: ''
+};
+
+// **OUTRO**
+var ID = {
+        type: jsPsychInstructions,
+        pages: [`<p>participant ID: </p> <p style="color: red;">${participant_id}</p><br>
+        <p>Please record on participants sheet</p>`],
+        show_clickable_nav: true,
+        button_label_next: 'Next'
+        };
+
+        var session_info = {
+            type: jsPsychSurveyHtmlForm,
+            html: '<div style="max-width:700px; text-align:center;"> <p>' +
+                'any notes for this study session?' +
+                '</p> <textarea name="feedback" cols="40" rows="6"' +
+                ' "autofocus"></textarea></div>' +
+                '<p> press the finish button to complete the experiment. </p> </div>',
+            button_label: 'Finish',
+            data: { trial_id: 'session_info'}};
+
+        
+            const save_data = {
+                type: jsPsychPipe,
+                action: "save",
+                experiment_id: "FjezNyVdpW2d",
+                filename: filename,
+                data_string: ()=>jsPsych.data.get().csv()
+              };
+
+var urlvar = jsPsych.data.urlVariables();
+jsPsych.data.addProperties({
+  url: urlvar
+});
+
+const timeline = [
+            preload, 
+            trialorder,
+           intro_pages,
+           ...main_trials,
+            launch,
+            vital_judge_task,
+            ending,
+            ID,
+          session_info,
+          save_data
+        ];
+
+jsPsych.run(timeline);
+  
+  </script>
+</html>
